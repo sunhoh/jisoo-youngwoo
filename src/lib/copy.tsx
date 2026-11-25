@@ -4,11 +4,11 @@ export async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
     toast(() => (
-      <div className="min-w-[200px]">
+      <div>
         <p className="type-body-sm font-bold">복사되었습니다</p>
         <p className="type-meta">{text}</p>
       </div>
-    ));
+    ), { style: { borderRadius: "16px" } });
   } catch {
     toast.error("클립보드 복사에 실패했습니다.");
   }

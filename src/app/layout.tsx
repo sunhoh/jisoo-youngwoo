@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { StarShower } from "@/components/ui/star-shower";
 import { Toaster } from "@/components/ui/toaster";
 import { script, serif, suit } from "./fonts";
 import "./globals.css";
@@ -24,7 +23,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Toaster />
-        {/* <StarShower /> */}
       </body>
     </html>
   );

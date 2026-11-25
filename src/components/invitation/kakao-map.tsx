@@ -5,18 +5,18 @@ import { useRef } from "react";
 import { DestinationIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
-// NCP 콘솔(Maps > Application)에서 발급받은 Client ID
-const CLIENT_ID = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID;
+// Kakao Developers > 앱 > JavaScript 키 (카카오톡 공유와 같은 키, 앱 설정에서 카카오맵 사용 ON 필요)
+const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
 
 declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    naver: any;
+    kakao: any;
   }
 }
 
-/** 네이버 지도 + "예식장으로 돌아가기" 버튼. 흑백 무드에 맞춰 지도는 채도를 뺀다. */
-export function NaverMap({
+/** 카카오맵 + "예식장으로 돌아가기" 버튼 */
+export function KakaoMap({
   lat,
   lng,
   className,
@@ -30,37 +30,37 @@ export function NaverMap({
   const map = useRef<any>(null);
 
   const initMap = () => {
-    if (!container.current) return;
-    const { maps } = window.naver;
-    const position = new maps.LatLng(lat, lng);
-    map.current = new maps.Map(container.current, {
-      center: position,
-      zoom: 16,
-      scaleControl: false,
-      mapDataControl: false,
+    window.kakao.maps.load(() => {
+      if (!container.current) return;
+      const { maps } = window.kakao;
+      const position = new maps.LatLng(lat, lng);
+      map.current = new maps.Map(container.current, {
+        center: position,
+        level: 3,
+      });
+      new maps.Marker({ position, map: map.current });
     });
-    new maps.Marker({ position, map: map.current });
   };
 
   const recenter = () => {
     if (!map.current) return;
-    map.current.setCenter(new window.naver.maps.LatLng(lat, lng));
-    map.current.setZoom(16);
+    map.current.setLevel(3);
+    map.current.setCenter(new window.kakao.maps.LatLng(lat, lng));
   };
 
   return (
     <>
-      {CLIENT_ID && (
+      {KAKAO_KEY && (
         <Script
-          src={`https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${CLIENT_ID}`}
+          src={`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_KEY}&autoload=false`}
           onReady={initMap}
         />
       )}
       <div className={cn("relative overflow-hidden bg-mist", className)}>
-        <div ref={container} className="size-full grayscale" />
-        {!CLIENT_ID && (
+        <div ref={container} className="size-full" />
+        {!KAKAO_KEY && (
           <p className="type-meta absolute inset-0 flex items-center justify-center">
-            NEXT_PUBLIC_NAVER_MAP_CLIENT_ID 설정 필요
+            NEXT_PUBLIC_KAKAO_JS_KEY 설정 필요
           </p>
         )}
         <button

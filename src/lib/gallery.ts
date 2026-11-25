@@ -24,7 +24,7 @@ async function toImage(src: string): Promise<GalleryImage> {
   };
 }
 
-/** public 아래 사진들의 크기와 블러 미리보기 (예: ["/images/1.png", "/images/2.png"]) */
+/** public 아래 사진들의 크기와 블러 미리보기 (예: ["/IMG_4107.jpg"]) */
 export async function getImages(srcs: string[]): Promise<GalleryImage[]> {
   "use cache";
   return Promise.all(srcs.map(toImage));

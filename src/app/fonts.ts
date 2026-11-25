@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
+import { Cormorant_Garamond, Gaegu, Pinyon_Script } from "next/font/google";
 import localFont from "next/font/local";
 
 // 한글 본문 — 레퍼런스와 동일한 SUIT (OFL)
@@ -26,6 +26,14 @@ export const serif = Cormorant_Garamond({
   variable: "--font-cormorant",
   weight: ["300", "400", "500", "600"],
   style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// 한글 손글씨 — 편지 본문 무드
+export const handKo = Gaegu({
+  variable: "--font-hand-ko",
+  weight: ["400", "700"],
   subsets: ["latin"],
   display: "swap",
 });

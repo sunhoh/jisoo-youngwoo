@@ -6,20 +6,20 @@ import type { CSSProperties } from "react";
 // dy: 떨어지는 거리 (케이크 높이 기준 %. 가운데일수록 짧게 35 → 꼭대기 단, 가장자리일수록 길게 ~68 → 아랫단에 내려앉는다),
 // du: 한 번 떨어지는 시간(초), d: 시작 지연(초), c: 색
 const SPRINKLES = [
-  { x: 6, r: -32, dx: -6, dy: 68, du: 3.6, d: 0.3, c: "#f3ead9" },
-  { x: 12, r: 24, dx: 4, dy: 64, du: 3.3, d: 2.1, c: "#efc6cc" },
-  { x: 20, r: -50, dx: -4, dy: 58, du: 3.1, d: 1.6, c: "#b9cde6" },
+  { x: 6, r: -32, dx: -6, dy: 68, du: 3.6, d: 0.3, c: "#e8c56c" },
+  { x: 12, r: 24, dx: 4, dy: 64, du: 3.3, d: 2.1, c: "#e597a4" },
+  { x: 20, r: -50, dx: -4, dy: 58, du: 3.1, d: 1.6, c: "#8daedb" },
   { x: 28, r: 42, dx: 5, dy: 52, du: 3.4, d: 0.4, c: "#c8424f" },
-  { x: 37, r: 12, dx: -5, dy: 45, du: 3.0, d: 1.2, c: "#f3ead9" },
-  { x: 45, r: -22, dx: 4, dy: 39, du: 3.5, d: 2.0, c: "#b9cde6" },
-  { x: 55, r: 58, dx: -4, dy: 39, du: 3.2, d: 0.7, c: "#efc6cc" },
-  { x: 63, r: -8, dx: 4, dy: 45, du: 3.0, d: 2.6, c: "#f3ead9" },
+  { x: 37, r: 12, dx: -5, dy: 45, du: 3.0, d: 1.2, c: "#e8c56c" },
+  { x: 45, r: -22, dx: 4, dy: 39, du: 3.5, d: 2.0, c: "#8daedb" },
+  { x: 55, r: 58, dx: -4, dy: 39, du: 3.2, d: 0.7, c: "#e597a4" },
+  { x: 63, r: -8, dx: 4, dy: 45, du: 3.0, d: 2.6, c: "#e8c56c" },
   { x: 71, r: 36, dx: -5, dy: 51, du: 3.4, d: 2.9, c: "#c8424f" },
-  { x: 80, r: -46, dx: 5, dy: 58, du: 3.1, d: 3.3, c: "#b9cde6" },
-  { x: 88, r: 50, dx: 4, dy: 64, du: 3.7, d: 1.0, c: "#efc6cc" },
-  { x: 94, r: -36, dx: 6, dy: 68, du: 3.5, d: 3.6, c: "#f3ead9" },
-  { x: 41, r: 30, dx: 3, dy: 42, du: 3.3, d: 3.9, c: "#efc6cc" },
-  { x: 59, r: -60, dx: -3, dy: 42, du: 3.6, d: 4.3, c: "#f3ead9" },
+  { x: 80, r: -46, dx: 5, dy: 58, du: 3.1, d: 3.3, c: "#8daedb" },
+  { x: 88, r: 50, dx: 4, dy: 64, du: 3.7, d: 1.0, c: "#e597a4" },
+  { x: 94, r: -36, dx: 6, dy: 68, du: 3.5, d: 3.6, c: "#e8c56c" },
+  { x: 41, r: 30, dx: 3, dy: 42, du: 3.3, d: 3.9, c: "#e597a4" },
+  { x: 59, r: -60, dx: -3, dy: 42, du: 3.6, d: 4.3, c: "#e8c56c" },
 ];
 
 /**
@@ -68,6 +68,8 @@ export function Sprinkles() {
         @keyframes sprinkle-fall {
           0% { opacity: 0; transform: translate(0, 0) rotate(var(--r)); }
           14%, 72% { opacity: 1; }
+          /* 떨어지는 동안은 선명하게, 내려앉는 마지막 구간에서만 번진다 */
+          0%, 85% { filter: drop-shadow(0 1px 1px rgb(52 46 40 / 0.28)) blur(0); }
           100% {
             opacity: 0;
             transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 110deg)) scale(0.5);

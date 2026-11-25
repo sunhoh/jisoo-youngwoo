@@ -1,6 +1,6 @@
 "use client";
 
-import { invitation, type Transport } from "@/config/invitation";
+import type { Transport, Venue } from "@/config/invitation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,8 +9,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ArrowTopRightIcon, MapPointIcon } from "@/components/ui/icons";
 import { copy } from "@/lib/copy";
-
-type Venue = typeof invitation.venue;
 
 /** 예식장 이름·주소 + 주소 복사 / 지도 앱 열기 메뉴 */
 export function VenueInfo({ venue }: { venue: Venue }) {

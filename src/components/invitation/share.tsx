@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { useState } from "react";
-import { invitation } from "@/config/invitation";
+import { invitation, type ShareInfo } from "@/config/invitation";
 import { Button } from "@/components/ui/button";
 import { KakaoIcon, LinkIcon, ShareIcon } from "@/components/ui/icons";
 import {
@@ -25,7 +25,7 @@ declare global {
 export function Share({
   share = invitation.share,
 }: {
-  share?: typeof invitation.share;
+  share?: ShareInfo;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -43,6 +43,8 @@ export function Share({
         title: share.title,
         description: share.description,
         imageUrl: share.imageUrl,
+        imageWidth: share.imageWidth,
+        imageHeight: share.imageHeight,
         link,
       },
       buttons: [{ title: "모바일 청첩장 보기", link }],
