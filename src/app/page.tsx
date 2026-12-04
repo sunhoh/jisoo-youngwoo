@@ -25,7 +25,7 @@ import { getGalleryImages, getImages } from "@/lib/gallery";
 import { handKo } from "./fonts";
 
 export const metadata: Metadata = {
-  title: "지수 🤍 영우",
+  title: "지수 🤍 영우 결혼합니다",
 };
 
 const INTRO_PHOTO = "/IMG_4107.jpg"; // 인트로 카드 사진
@@ -47,11 +47,10 @@ const GREETING = [
 function HandTitle({ children }: { children: string }) {
   return (
     <div className="mb-header flex flex-col items-center">
-      {/* 매거진 섹션 제목(type-heading)과 같은 Cormorant Garamond 이탤릭 */}
       <h2 className="font-serif text-[24px] leading-tight font-medium tracking-[0.02em] text-[#1b1b1b] uppercase italic">
         {children}
       </h2>
-      <DoodleUnderline className="mt-1 h-2.5 w-28 text-[#ad2329]" />
+      <DoodleUnderline className="mt-1 h-2.5 w-30 text-[#ad2329]" />
     </div>
   );
 }
@@ -99,11 +98,8 @@ export default async function EnvelopePage() {
 
   return (
     <PaperPage className={handKo.variable}>
-      <Bgm src={invitation.bgm} />
-
-      {/* 1. 봉투 인트로 → 카드 */}
+      {/* <Bgm src={invitation.bgm} /> */}
       <EnvelopeIntro date={date} names={names} art={art} />
-
       <div className="flow-root overflow-x-clip *:my-section">
         <Sheet title="Invitation" className="mx-gutter text-center">
           <p className="type-body mt-stack text-ink-soft">

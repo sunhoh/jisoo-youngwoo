@@ -28,8 +28,8 @@ export const invitation = {
     name: "이영우",
     shortName: "영우",
     en: "yeongwoo",
-    parents: ["이OO", "박OO"],
-    relation: "장남",
+    parents: ["조국현", "강민경"],
+    relation: "차남",
   },
   bride: {
     name: "김지수",
@@ -85,20 +85,22 @@ export const invitation = {
 
   contacts: {
     groom: [
-      { role: "신랑", name: "이영우", phone: "010-0000-0000" },
-      { role: "신랑 아버지", name: "이OO", phone: "010-0000-0000" },
-      { role: "신랑 어머니", name: "박OO", phone: "010-0000-0000" },
+      { role: "신랑", name: "조영우", phone: "010-7504-2890" },
+      { role: "신랑 아버지", name: "조국현", phone: "010-3778-2890" },
+      { role: "신랑 어머니", name: "강민경", phone: "010-7504-2800" },
     ] satisfies Contact[],
     bride: [
-      { role: "신부", name: "김지수", phone: "010-0000-0000" },
-      { role: "신부 아버지", name: "박종세", phone: "010-0000-0000" },
-      { role: "신부 어머니", name: "박윤희", phone: "010-0000-0000" },
+      { role: "신부", name: "김지수", phone: "010-8557-1159" },
+      { role: "신부 아버지", name: "박종세", phone: "010-9240-1159" },
+      { role: "신부 어머니", name: "박윤희", phone: "010-2241-1159" },
     ] satisfies Contact[],
   },
 
   accounts: {
     groom: [
-      { holder: "이영우", bank: "농협", number: "302-0764-6684-31" },
+      { holder: "조영우", bank: "농협", number: "302-0764-6684-31" },
+      { holder: "조국현", bank: "국민", number: "240-24-0211-759" },
+      { holder: "강민경", bank: "농협", number: "207013-52-044931" },
     ] satisfies Account[],
     bride: [
       { holder: "박지수", bank: "농협", number: "356-1036-5051-53" },

@@ -1,7 +1,14 @@
-import { Cormorant_Garamond, Gaegu, Pinyon_Script } from "next/font/google";
+import {
+  Amatic_SC,
+  Cormorant_Garamond,
+  Gaegu,
+  Neucha,
+  Patrick_Hand_SC,
+  Pinyon_Script,
+  Playball,
+} from "next/font/google";
 import localFont from "next/font/local";
 
-// 한글 본문 — 레퍼런스와 동일한 SUIT (OFL)
 export const suit = localFont({
   variable: "--font-suit",
   display: "swap",
@@ -34,6 +41,38 @@ export const serif = Cormorant_Garamond({
 export const handKo = Gaegu({
   variable: "--font-hand-ko",
   weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// 인트로 카드 날짜·이름 — 영문 필기체
+export const playball = Playball({
+  variable: "--font-playball",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// 인트로 카드 후보 — 길쭉한 스몰캡 손글씨 (얇은 400 말고 700)
+export const amatic = Amatic_SC({
+  variable: "--font-amatic",
+  weight: "700",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// 인트로 카드 후보 — 둥근 스몰캡 손글씨
+export const patrick = Patrick_Hand_SC({
+  variable: "--font-patrick",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// 인트로 카드 후보 — 길쭉한 손글씨 (스몰캡이 아니라 uppercase 와 함께)
+export const neucha = Neucha({
+  variable: "--font-neucha",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
 });

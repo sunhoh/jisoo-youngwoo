@@ -32,14 +32,12 @@ function InvitationCard({ date, names, art }: Props) {
         // className="object-cover grayscale contrast-[1.05]"
         className="object-cover"
       />
-      {/* 글씨가 읽히도록 아래쪽만 살짝 어둡게 */}
       <div className="absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-black/45 to-transparent" />
       <div className="absolute inset-x-0 bottom-[7%] flex flex-col items-center text-white">
-        {/* 날짜·이름 모두 매거진 제목과 같은 Cormorant Garamond 이탤릭. 숫자는 매거진 캡션처럼 높이를 맞춘 lining 숫자 */}
-        <p className="font-serif text-[clamp(15px,4vw,19px)] font-medium tracking-[0.12em] italic lining-nums tabular-nums">
+        <p className="font-hand-amatic text-[clamp(15px,4vw,19px)] tracking-[0.06em]">
           {date}
         </p>
-        <p className="font-serif text-[clamp(24px,7vw,32px)] leading-tight font-medium italic">
+        <p className="font-hand-amatic text-[clamp(26px,7.5vw,34px)] leading-tight">
           {names}
         </p>
       </div>
