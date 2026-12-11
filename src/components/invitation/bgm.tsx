@@ -1,25 +1,30 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const PLAY_EVENT = "bgm:play";
 const FADE_IN = 2500;
 const VOLUME = 0.7;
 
-/**
- * 배경음악 재생 요청. 브라우저 자동재생 제한 때문에 반드시 탭/클릭 핸들러 안에서 동기로 불러야 한다.
- */
 export function startBgm() {
   window.dispatchEvent(new Event(PLAY_EVENT));
 }
 
-/**
- * 배경음악 + 우측 하단 재생/정지 버튼.
- * 인트로 탭(startBgm)으로 시작하고, 탭이 숨으면 잠시 멈췄다가 돌아오면 이어서 재생한다.
- */
+// 인트로 봉투가 덮여 있는 동안엔 음악을 멈추고 버튼을 막는다 (봉투를 열면 startBgm 으로 다시 켜진다).
+// 어느 쪽이 먼저 마운트돼도 되도록 마지막 값을 들고 있는다
+const SEALED_EVENT = "bgm:sealed";
+let sealed = false;
+
+export function setBgmSealed(value: boolean) {
+  sealed = value;
+  window.dispatchEvent(new Event(SEALED_EVENT));
+}
+
 export function Bgm({ src }: { src: string }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [locked, setLocked] = useState(true);
   const fade = useRef(0);
 
   const play = () => {
@@ -49,6 +54,12 @@ export function Bgm({ src }: { src: string }) {
 
   useEffect(() => {
     window.addEventListener(PLAY_EVENT, play);
+    const onSealed = () => {
+      setLocked(sealed);
+      if (sealed) pause();
+    };
+    onSealed();
+    window.addEventListener(SEALED_EVENT, onSealed);
 
     // 다른 앱/탭으로 가면 멈추고, 돌아오면 이어서
     let resume = false;
@@ -66,6 +77,7 @@ export function Bgm({ src }: { src: string }) {
 
     return () => {
       window.removeEventListener(PLAY_EVENT, play);
+      window.removeEventListener(SEALED_EVENT, onSealed);
       document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(fade.current);
     };
@@ -81,55 +93,82 @@ export function Bgm({ src }: { src: string }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      <div className="pointer-events-none fixed bottom-5 left-1/2 z-40 w-full max-w-invite -translate-x-1/2 px-5">
+      <div className="pointer-events-none fixed top-5 left-1/2 z-40 w-full max-w-invite -translate-x-1/2 px-5">
         <button
           type="button"
           onClick={() => (playing ? pause() : play())}
           aria-label={playing ? "배경음악 끄기" : "배경음악 켜기"}
           aria-pressed={playing}
-          className="pointer-events-auto ml-auto flex size-10 items-center justify-center rounded-full border border-line bg-paper/85 text-ink backdrop-blur transition-colors active:bg-mist"
+          disabled={locked}
+          className="pointer-events-auto relative ml-auto flex h-10 w-[4.5rem] items-center justify-center text-ink"
         >
-          {/* 재생 중이면 막대가 출렁이고, 멈추면 낮게 가라앉는다 */}
-          <span aria-hidden className="flex h-3.5 items-center gap-[3px]">
-            {[0, 1, 2, 3].map((i) => (
-              <Bar key={i} index={i} playing={playing} />
-            ))}
-          </span>
+          <Flute playing={playing} />
         </button>
       </div>
     </>
   );
 }
 
-/**
- * 음악 버튼 막대 하나. 전역 CSS 없이 Web Animations로 움직여서, 스타일 파일 상태와 상관없이 항상 보인다.
- * 끝이 둥근 알약 모양이 눌려 찌그러지지 않도록 scale 대신 height를 바꾼다.
- */
-const BAR_MIN = 4;
-const BAR_MAX = 14;
+const FLUTE_SRC = "/envelope/flute.png";
 
-function Bar({ index, playing }: { index: number; playing: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.animate([{ height: `${BAR_MIN}px` }], { duration: 300, fill: "forwards", easing: "ease-out" });
-      return;
-    }
-    const anim = el.animate(
-      [{ height: `${BAR_MIN + 1}px` }, { height: `${BAR_MAX}px` }, { height: `${BAR_MIN + 1}px` }],
-      { duration: 1100, delay: index * 160, iterations: Infinity, easing: "ease-in-out" },
-    );
-    return () => anim.cancel();
-  }, [playing, index]);
-
+/** 재생 중이면 플루트가 살랑이고 음표가 피어오른다. 멈추면 흐려진다. */
+function Flute({ playing }: { playing: boolean }) {
   return (
-    <span
-      ref={ref}
-      className="w-[3px] rounded-full bg-ink"
-      style={{ height: BAR_MIN }}
-    />
+    <span aria-hidden className={`bgm-flute ${playing ? "is-playing" : ""}`}>
+      <Image
+        src={FLUTE_SRC}
+        alt=""
+        width={2104}
+        height={747}
+        className="w-14"
+      />
+      {playing &&
+        ["♪", "♫"].map((note, i) => (
+          <span
+            key={i}
+            className="bgm-note"
+            style={{ animationDelay: `${i * 900}ms` }}
+          >
+            {note}
+          </span>
+        ))}
+      <style href="bgm-flute" precedence="default">{`
+        .bgm-flute {
+          position: relative;
+          display: block;
+          opacity: 0.45;
+          filter: grayscale(0.6);
+          transition: opacity 300ms ease, filter 300ms ease;
+        } 
+        .bgm-flute.is-playing {
+          opacity: 1;
+          filter: none;
+          animation: bgm-sway 2.4s ease-in-out infinite;
+        }
+        @keyframes bgm-sway {
+          0%, 100% { rotate: -3deg; }
+          50% { rotate: 3deg; }
+        }
+        .bgm-note {
+          position: absolute;
+          left: 72%;
+          bottom: 55%;
+          font-size: 10px;
+          line-height: 1;
+          color: var(--color-ink);
+          opacity: 0;
+          animation: bgm-note 1.8s ease-out infinite;
+        }
+        @keyframes bgm-note {
+          0% { opacity: 0; translate: 0 0; }
+          25% { opacity: 0.8; }
+          100% { opacity: 0; translate: 6px -14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bgm-flute.is-playing { animation: none; }
+          .bgm-note { display: none; }
+        }
+      `}</style>
+    </span>
   );
 }

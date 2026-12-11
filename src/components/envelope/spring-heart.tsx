@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { PAPER_SHADOW } from "./deco";
 
-const SRC = "/envelope/heart2.png";
+const SRC = "/envelope/heart.png";
 const PULL_MAX = 80; // 당길 수 있는 최대 거리(px). 넘으면 고무처럼 점점 덜 늘어난다
 const SPRAY_AT = 20; // 이만큼 넘게 당겼다 놓으면 반대쪽으로 튀긴다
 const SPRING = 420; // 제자리로 튕겨 돌아오는 탄성

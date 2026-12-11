@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PAPER_SHADOW } from "./deco";
 
-const SRC = "/envelope/heart2.png";
+const SRC = "/envelope/heart.png";
 const PULL_MAX = 90; // 당길 수 있는 최대 거리(px). 넘으면 고무줄처럼 점점 덜 늘어난다
 const FIRE_AT = 28; // 이만큼 넘게 당겼다 놓으면 날아간다
 const LAUNCH = 15; // 당긴 거리 1px 당 발사 속도(px/s)

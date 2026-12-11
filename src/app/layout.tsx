@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "@/components/ui/toaster";
+import { invitation } from "@/config/invitation";
 import {
   amatic,
   neucha,
@@ -11,9 +12,24 @@ import {
 } from "./fonts";
 import "./globals.css";
 
+const { share } = invitation;
+
 export const metadata: Metadata = {
-  title: "지수 🖤영우 결혼합니다",
+  title: "지수,영우 결혼합니다",
   description: "지수와 영우의 결혼식에 초대합니다.",
+  openGraph: {
+    type: "website",
+    url: share.url,
+    title: share.title,
+    description: share.description,
+    images: [
+      {
+        url: share.imageUrl,
+        width: share.imageWidth,
+        height: share.imageHeight,
+      },
+    ],
+  },
 };
 
 export const viewport: Viewport = {

@@ -25,11 +25,13 @@ import { getGalleryImages, getImages } from "@/lib/gallery";
 import { handKo } from "./fonts";
 
 export const metadata: Metadata = {
-  title: "지수 🤍 영우 결혼합니다",
+  title: "지수,영우 결혼합니다",
 };
 
-const INTRO_PHOTO = "/IMG_4107.jpg"; // 인트로 카드 사진
-const GREETING_PHOTO = "/envelope/cake.png"; // 인사말 날짜 아래 케이크
+const INTRO_BEFORE = "/intro-before.jpeg";
+const INTRO_AFTER = "/intro-after.jpeg";
+const FRAME_PHOTO = "/gallery/gallery05.jpeg";
+const GREETING_PHOTO = "/envelope/cake.png";
 const { groom, bride, venue, accounts, contacts } = invitation;
 
 const GREETING = [
@@ -55,10 +57,6 @@ function HandTitle({ children }: { children: string }) {
   );
 }
 
-/**
- * 종이 바탕 위 한 섹션. 좌우 여백은 안에서 정한다: 사진·지도는 꽉 채우고 글·목록만 mx-gutter.
- * heading: 손글씨 제목 대신 쓸 그림 (제목 글자는 화면 읽기용으로만 남긴다)
- */
 function Sheet({
   title,
   className = "",
@@ -86,9 +84,9 @@ function Sheet({
 }
 
 export default async function EnvelopePage() {
-  const [gallery, [art, cake]] = await Promise.all([
+  const [gallery, [before, after, art, cake]] = await Promise.all([
     getGalleryImages(),
-    getImages([INTRO_PHOTO, GREETING_PHOTO]),
+    getImages([INTRO_BEFORE, INTRO_AFTER, FRAME_PHOTO, GREETING_PHOTO]),
   ]);
   const d = new Date(invitation.date);
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" })
@@ -98,8 +96,8 @@ export default async function EnvelopePage() {
 
   return (
     <PaperPage className={handKo.variable}>
-      {/* <Bgm src={invitation.bgm} /> */}
-      <EnvelopeIntro date={date} names={names} art={art} />
+      <Bgm src={invitation.bgm} />
+      <EnvelopeIntro date={date} names={names} before={before} after={after} />
       <div className="flow-root overflow-x-clip *:my-section">
         <Sheet title="Invitation" className="mx-gutter text-center">
           <p className="type-body mt-stack text-ink-soft">
@@ -157,7 +155,7 @@ export default async function EnvelopePage() {
                 className="object-cover"
               />
             </div>
-            <Deco name="frame2" className="relative w-full" wiggle={false} />
+            <Deco name="frame" className="relative w-full" wiggle={false} />
           </div>
 
           {/* 혼주 소개: "이OO · 박OO 의 장남 | 영우" 한 줄씩, 이름 열을 세로로 맞춘다. 글꼴은 메인 페이지와 같다 */}
@@ -236,7 +234,7 @@ export default async function EnvelopePage() {
           <div style={{ width: STICKER_WIDTH }}>
             <SpringHeart rotate={-8} />
           </div>
-          <p className="font-serif text-2xl font-medium text-[#3a3a3a]/70 italic">
+          <p className="font-hand-amatic text-2xl font-medium text-[#3a3a3a]/70 italic">
             {names}
           </p>
           <div className="mt-2">
@@ -245,7 +243,6 @@ export default async function EnvelopePage() {
         </Reveal>
       </div>
 
-      {/* 맨 아래 꽃밭: crop 을 줄이면 아랫부분이 더 잘려 꽃이 더 내려가 보인다 */}
       <Garden crop={580} />
 
       <DevEasterEggs

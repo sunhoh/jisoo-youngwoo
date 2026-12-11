@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { startBgm } from "@/components/invitation/bgm";
+import { setBgmSealed, startBgm } from "@/components/invitation/bgm";
 import { CARD_WIDTH, STICKER_SCALE } from "./sticker-size";
 import type { GalleryImage } from "@/lib/gallery";
 
@@ -14,23 +14,57 @@ const RESEAL_PULL = 24; // 맨 위에서 이만큼(px) 더 올리려 해야 덮�
 type Props = {
   date: string;
   names: string;
-  art: GalleryImage;
+  before: GalleryImage; // 봉투가 덮여 있을 때 사진
+  after: GalleryImage; // 봉투가 열린 뒤 사진
 };
 
-/** 청첩장 앞면: 사진이 인트로 화면을 꽉 채우고, 아래쪽 어두운 옷 위에 날짜와 이름을 흰 글씨로 얹는다 */
-function InvitationCard({ date, names, art }: Props) {
+function CardPhoto({
+  art,
+  style,
+}: {
+  art: GalleryImage;
+  style?: React.CSSProperties;
+}) {
   return (
-    <div className="absolute inset-0">
-      <Image
-        src={art.src}
-        alt=""
-        fill
-        priority
-        sizes="(max-width: 600px) 100vw, 600px"
-        placeholder="blur"
-        blurDataURL={art.blurDataURL}
-        // className="object-cover grayscale contrast-[1.05]"
-        className="object-cover"
+    <Image
+      src={art.src}
+      alt=""
+      fill
+      priority
+      sizes="(max-width: 600px) 100vw, 600px"
+      placeholder="blur"
+      blurDataURL={art.blurDataURL}
+      className="object-cover"
+      style={style}
+    />
+  );
+}
+
+const BEFORE_SHIFT_X = 1.5;
+const BEFORE_SHIFT_Y = -1.2;
+const BEFORE_SCALE = 1;
+
+function InvitationCard({
+  date,
+  names,
+  before,
+  after,
+  opening,
+}: Props & { opening: boolean }) {
+  return (
+    <div className="absolute inset-0 [container-type:size]">
+      <CardPhoto art={after} />
+      {/* 열기 전 사진이 위에 겹쳐 있다가 봉투와 함께 사라진다 */}
+      <CardPhoto
+        art={before}
+        style={{
+          // 두 사진의 구도가 살짝 어긋나 있어(after가 약간 오른쪽·위, 2.5% 큼) before를 after에 맞춘다
+          transform: `translate(${BEFORE_SHIFT_X}cqh, ${BEFORE_SHIFT_Y}cqh) scale(${BEFORE_SCALE})`,
+          opacity: opening ? 0 : 1,
+          transition: opening
+            ? "opacity 700ms ease 400ms"
+            : "opacity 450ms ease",
+        }}
       />
       <div className="absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-black/45 to-transparent" />
       <div className="absolute inset-x-0 bottom-[7%] flex flex-col items-center text-white">
@@ -63,7 +97,6 @@ function Vellum({ opening }: { opening: boolean }) {
         transition: opening ? "opacity 700ms ease 400ms" : "opacity 450ms ease",
       }}
     >
-      {/* 바탕 한 겹: 뒤가 흐릿하게 비친다 */}
       <div
         className="absolute inset-0"
         style={{
@@ -94,25 +127,15 @@ function Vellum({ opening }: { opening: boolean }) {
   );
 }
 
-const HEART_SRC = "/envelope/heart2.png"; // 체크무늬 바탕을 지워 투명으로 만든 것
+const HEART_SRC = "/envelope/heart.png"; // 체크무늬 바탕을 지워 투명으로 만든 것
 const HEART_W = 400; // 그림 크기 — 스티커 상자 비율과 뒷면 반사 계산에 쓴다
 const HEART_H = 353;
-// 벗겨진 정도 d는 이미지 상자 모서리부터 잰다. 하트 그림은 오른쪽 아래 모서리가 0.4쯤 투명한 빈 공간이라
-// 그 값(PEEL_FLAT)까지는 접힌 선이 빈 공간에만 걸려 스티커가 평평하게 붙어 있다.
 const PEEL_FLAT = 0.41; // 스티커 종이가 들리기 시작하는 값
 const PEEL_IDLE = PEEL_FLAT; // 가만히 있을 땐 평평하게 붙어 있다
 const PEEL_HOVER = 0.66; // 마우스를 올렸을 때
 const PEEL_RELEASE = 0.95; // 이만큼 넘게 벗기고 놓으면 떨어진다
 const PEEL_MAX = 1.7; // 다 벗겨진 상태
 
-/**
- * 봉투를 봉한 하트 스티커 (public/envelope/heart2.png). 오른쪽 아래 모서리부터 종이 스티커처럼 벗겨진다.
- *
- * 벗겨진 정도 d(0..1)에 따라 접힌 선 x + y = 2 - d (스티커 크기를 1로 본 좌표) 를 기준으로
- * - 앞면: 접힌 선 바깥 삼각형을 잘라낸다
- * - 뒷면: 잘린 삼각형을 접힌 선에 대해 뒤집어(반사) 흰 종이로 보여준다. 모양은 하트 이미지를 마스크로 써서 하트 그대로
- * - 그림자: 접힌 선 쪽 앞면에 옅게
- */
 function Sticker({
   opening,
   onOpen,
@@ -153,9 +176,7 @@ function Sticker({
   const finish = () => {
     if (finished.current) return;
     finished.current = true;
-    // 브라우저가 소리를 허락하도록 손을 뗀 이 순간에 바로 음악을 시작한다
     startBgm();
-    // 끝까지 벗긴 뒤 떨어지며 봉투가 열린다
     animateTo(PEEL_MAX, onOpen);
   };
 
@@ -185,8 +206,7 @@ function Sticker({
     const d = drag.current;
     drag.current = null;
     if (!d || finished.current) return;
-    if (!d.moved || value.current > PEEL_RELEASE)
-      finish(); // 탭이거나 충분히 벗겼으면
+    if (!d.moved || value.current > PEEL_RELEASE) finish();
     else animateTo(PEEL_IDLE); // 덜 벗겼으면 다시 붙는다
   };
 
@@ -266,13 +286,10 @@ function Sticker({
         />
       </span>
 
-      {/* 뒷면: 벗겨져 뒤집힌 흰 종이 (접힌 선에 대해 반사) */}
       <span
         className="absolute inset-0"
         style={{
           transformOrigin: "0 0",
-          // 접힌 선 x/W + y/H = c 에 대한 반사. 상자가 정사각형이 아니라 가로·세로 비율을 곱해 줘야
-          // 접힌 선 위의 점이 제자리에 머물러 앞면과 뒷면 사이에 틈이 안 생긴다
           transform: `translate(${c * 100}%, ${c * 100}%) matrix(0, ${-HEART_H / HEART_W}, ${-HEART_W / HEART_H}, 0, 0, 0)`,
           filter: "drop-shadow(-1px -1px 2px rgb(0 0 0 / 0.2))",
         }}
@@ -290,12 +307,6 @@ function Sticker({
   );
 }
 
-/**
- * 인트로: 화면을 통째로 덮은 반투명 봉투 너머로 카드가 비치고, 가운데 분홍 스티커를 누르면
- * 스티커가 떨어지고 → 봉투가 제자리에서 스르르 사라져 카드만 남는다.
- * 스티커로만 열린다 (스크롤·화면 탭으로는 안 열림). 여는 동작은 배경음악 시작도 겸한다.
- * 열린 뒤 맨 위로 다시 올라오면 봉투가 다시 덮이고 스티커도 새로 붙는다.
- */
 export function EnvelopeIntro(props: Props) {
   const [state, setState] = useState<"sealed" | "opening" | "open">("sealed");
   const [round, setRound] = useState(0); // 다시 덮일 때마다 스티커를 새로 붙인다
@@ -319,9 +330,6 @@ export function EnvelopeIntro(props: Props) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // 열린 뒤 맨 위에서 더 위로 올리려 하면 다시 덮인다 (휠·스와이프·키). 닫혀 있을 땐 스티커로만 열린다.
-  // 열기 전부터 이어지던 동작(트랙패드 관성 스크롤, 화면에 대고 있던 손가락)으로는 다시 덮이지 않도록
-  // 열린 뒤 잠깐 기다렸다가, 그 뒤에 새로 시작한 동작만 센다.
   useEffect(() => {
     if (state !== "open") return;
     const atTop = () => window.scrollY <= 0;
@@ -329,7 +337,6 @@ export function EnvelopeIntro(props: Props) {
     const armed = () => performance.now() >= armedAt;
     let leftTop = !atTop();
 
-    // 휠: 이벤트 사이가 WHEEL_GAP 넘게 비면 새 동작으로 본다. 관성 스크롤은 쉬지 않고 이어져서 걸러진다
     let lastWheel = -Infinity;
     let wheelFresh = false;
     let wheelUp = 0;
@@ -368,7 +375,7 @@ export function EnvelopeIntro(props: Props) {
       )
         seal();
     };
-    // 아래로 내려갔다가 스크롤로 맨 위까지 돌아오면 덮인다
+
     const onScroll = () => {
       if (!atTop()) leftTop = true;
       else if (leftTop) seal();
@@ -392,8 +399,6 @@ export function EnvelopeIntro(props: Props) {
     };
   }, [state]);
 
-  // 새로고침하면 브라우저가 이전 스크롤 위치(맨 아래 등)로 되돌려 놓는데, 봉투는 닫힌 채 스크롤만 잠겨
-  // 스티커가 화면 밖에 있어 아무것도 못 하게 된다. 이 페이지에선 위치 복원을 끄고 늘 봉투부터 보여준다
   useEffect(() => {
     const prev = history.scrollRestoration;
     history.scrollRestoration = "manual";
@@ -403,7 +408,6 @@ export function EnvelopeIntro(props: Props) {
     };
   }, []);
 
-  // 봉투가 닫혀 있는 동안 스크롤 잠금. 잠그기 전에 맨 위(봉투)로 올려 둔다
   useEffect(() => {
     if (state === "open") return;
     const html = document.documentElement;
@@ -416,12 +420,16 @@ export function EnvelopeIntro(props: Props) {
 
   const opening = state !== "sealed";
 
+  // 봉투가 덮여 있는 동안엔 bgm 버튼을 숨긴다
+  useEffect(() => {
+    setBgmSealed(!opening);
+  }, [opening]);
+  useEffect(() => () => setBgmSealed(false), []);
+
   return (
     <section className="relative flex h-svh flex-col items-center justify-center overflow-hidden px-6">
-      <InvitationCard {...props} />
-      {/* 다시 덮일 수 있어 봉투는 늘 두고 투명도로만 숨긴다 */}
+      <InvitationCard {...props} opening={opening} />
       <Vellum opening={opening} />
-      {/* 스티커는 화면 정가운데, 봉투 날개 끝이 만나는 자리에 붙는다 */}
       <div
         key={round}
         className="absolute inset-0 m-auto aspect-[2/3]"

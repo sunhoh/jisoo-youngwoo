@@ -2,17 +2,14 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Wiggle } from "./wiggle";
 
-// 손자수 느낌 장식 그림 (public/envelope/*.png). 검은 바탕을 투명으로 바꾸고 여백을 잘라 둔 것.
-// 크기 조절·webp 변환은 next/image 가 해 준다.
-// 그림을 바꾸거나 더하려면: public/envelope 에 PNG를 넣고 `npm run deco` → 출력된 크기를 아래에 붙여 넣는다
 const DECO = {
   bouquet: [1005, 1340],
   cake: [674, 836],
   flower2: [921, 1157], // 은방울꽃
   flower4: [1149, 987],
-  frame2: [883, 1081],
+  frame: [883, 1081],
   guestbook: [1075, 1264],
-  heart2: [400, 353], // 인트로 봉투를 봉한 하트 스티커
+  heart: [400, 353], // 인트로 봉투를 봉한 하트 스티커
   ribbon: [1095, 1018],
 } as const;
 
