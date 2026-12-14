@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,7 @@ import {
 import { CloseLineIcon, DownIcon, LoadingLoopIcon, SendIcon } from "@/components/ui/icons";
 import { Input, Textarea } from "@/components/ui/input";
 import { GUESTBOOK_LIMITS, type GuestbookEntry } from "@/lib/guestbook";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 5;
 
@@ -56,8 +57,8 @@ export function Guestbook() {
               className="animate-in py-5 duration-500 fade-in-0 slide-in-from-bottom-1"
             >
               <div className="flex items-center gap-2">
-                <span className="type-label">{entry.name}</span>
-                <span className="type-meta ml-auto">
+                <span className="type-label min-w-0 truncate">{entry.name}</span>
+                <span className="type-meta ml-auto shrink-0">
                   {formatDate(entry.createdAt)}
                 </span>
                 <DeleteDialog
@@ -67,9 +68,7 @@ export function Guestbook() {
                   }
                 />
               </div>
-              <p className="type-body mt-1.5 whitespace-pre-line text-ink-soft">
-                {entry.message}
-              </p>
+              <Message text={entry.message} />
             </li>
           ))}
         </ul>
@@ -84,6 +83,41 @@ export function Guestbook() {
         </div>
       )}
     </div>
+  );
+}
+
+/** 긴 메시지는 5줄까지만 보여주고 펼쳐 볼 수 있게 한다 */
+function Message({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && !expanded) setOverflowing(el.scrollHeight > el.clientHeight);
+  }, [text, expanded]);
+
+  return (
+    <>
+      <p
+        ref={ref}
+        className={cn(
+          "type-body mt-1.5 whitespace-pre-line wrap-anywhere text-ink-soft",
+          !expanded && "line-clamp-5",
+        )}
+      >
+        {text}
+      </p>
+      {(overflowing || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="type-meta mt-1 text-ink-faint transition-colors hover:text-ink"
+        >
+          {expanded ? "접기" : "더 읽기"}
+        </button>
+      )}
+    </>
   );
 }
 
