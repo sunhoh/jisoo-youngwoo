@@ -40,10 +40,6 @@ function CardPhoto({
   );
 }
 
-const BEFORE_SHIFT_X = 1.5;
-const BEFORE_SHIFT_Y = -1.2;
-const BEFORE_SCALE = 1;
-
 function InvitationCard({
   date,
   names,
@@ -52,26 +48,28 @@ function InvitationCard({
   opening,
 }: Props & { opening: boolean }) {
   return (
-    <div className="absolute inset-0 [container-type:size]">
+    <div className="absolute inset-0">
       <CardPhoto art={after} />
-      {/* 열기 전 사진이 위에 겹쳐 있다가 봉투와 함께 사라진다 */}
       <CardPhoto
         art={before}
         style={{
-          // 두 사진의 구도가 살짝 어긋나 있어(after가 약간 오른쪽·위, 2.5% 큼) before를 after에 맞춘다
-          transform: `translate(${BEFORE_SHIFT_X}cqh, ${BEFORE_SHIFT_Y}cqh) scale(${BEFORE_SCALE})`,
           opacity: opening ? 0 : 1,
           transition: opening
             ? "opacity 700ms ease 400ms"
             : "opacity 450ms ease",
         }}
       />
+
+      <div className="absolute inset-x-0 top-0 h-[32%] bg-gradient-to-b from-black/45 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-black/45 to-transparent" />
+      <p className="absolute inset-x-0 top-[7%] text-center font-serif text-4xl text-white italic ">
+        We’re getting married
+      </p>
       <div className="absolute inset-x-0 bottom-[7%] flex flex-col items-center text-white">
-        <p className="font-hand-amatic text-[clamp(15px,4vw,19px)] tracking-[0.06em]">
+        <p className="font-serif text-[clamp(15px,4vw,19px)] tracking-[0.06em]">
           {date}
         </p>
-        <p className="font-hand-amatic text-[clamp(26px,7.5vw,34px)] leading-tight">
+        <p className="font-serif text-[clamp(26px,7.5vw,34px)] leading-tight">
           {names}
         </p>
       </div>
@@ -82,18 +80,12 @@ function InvitationCard({
 // 반투명 종이 한 겹의 색. 날개가 겹치는 곳일수록 겹이 늘어 더 하얗고 덜 비친다
 const VELLUM_LAYER = "rgb(252 251 248 / 0.22)";
 
-/**
- * 반투명(트레싱지) 봉투 뒷면. 인트로 화면(세로 기둥 한 칸)을 통째로 덮는다.
- * 바탕 한 겹 위에 위 덮개와 아래 날개가 완만한 V로 겹쳐, 두 날개 끝이 만나는 한가운데에 스티커가 붙는다.
- * 날개 경계는 선을 긋지 않고 겹 아래로 지는 옅은 그림자로만 보인다.
- */
 function Vellum({ opening }: { opening: boolean }) {
   return (
     <div
       className="pointer-events-none absolute inset-0"
       style={{
         opacity: opening ? 0 : 1,
-        // 열릴 땐 스티커가 떨어진 뒤 사라지고, 다시 덮일 땐 바로 나타난다
         transition: opening ? "opacity 700ms ease 400ms" : "opacity 450ms ease",
       }}
     >
@@ -110,13 +102,11 @@ function Vellum({ opening }: { opening: boolean }) {
         preserveAspectRatio="none"
         className="absolute inset-0 size-full"
       >
-        {/* 아래 날개: 양옆에서 가운데로 완만하게 올라온다 */}
         <path
           d="M0 100 L0 63 L46 48.6 Q50 47.2 54 48.6 L100 63 L100 100 Z"
           fill={VELLUM_LAYER}
           style={{ filter: "drop-shadow(0 -0.4px 0.6px rgb(60 55 45 / 0.1))" }}
         />
-        {/* 위 덮개: 맨 위 겹, 가운데로 완만하게 내려온다 */}
         <path
           d="M0 0 L0 37 L46 51.4 Q50 52.8 54 51.4 L100 37 L100 0 Z"
           fill="rgb(252 251 248 / 0.26)"
@@ -420,7 +410,6 @@ export function EnvelopeIntro(props: Props) {
 
   const opening = state !== "sealed";
 
-  // 봉투가 덮여 있는 동안엔 bgm 버튼을 숨긴다
   useEffect(() => {
     setBgmSealed(!opening);
   }, [opening]);

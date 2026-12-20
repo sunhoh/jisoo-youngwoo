@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   title: "지수,영우 결혼합니다",
 };
 
-const INTRO_BEFORE = "/intro-before.jpeg";
-const INTRO_AFTER = "/intro-after.jpeg";
+const INTRO_BEFORE = "/intro-before.jpg";
+const INTRO_AFTER = "/intro-after.jpg";
 const FRAME_PHOTO = "/gallery/gallery05.jpeg";
 const GREETING_PHOTO = "/envelope/cake.png";
 const { groom, bride, venue, accounts, contacts } = invitation;
@@ -45,14 +45,15 @@ const GREETING = [
 자리를 빛내주시면 감사하겠습니다.`,
 ];
 
-/** 섹션 제목 (매거진과 같은 세리프 이탤릭) + 물결 밑줄 */
 function HandTitle({ children }: { children: string }) {
   return (
     <div className="mb-header flex flex-col items-center">
-      <h2 className="font-serif text-[24px] leading-tight font-medium tracking-[0.02em] text-[#1b1b1b] uppercase italic">
-        {children}
-      </h2>
-      <DoodleUnderline className="mt-1 h-2.5 w-30 text-[#ad2329]" />
+      <div className="flex flex-col items-center">
+        <h2 className="font-serif text-center text-2xl leading-tight font-medium tracking-[0.02em] text-[#1b1b1b] uppercase italic">
+          {children}
+        </h2>
+        <DoodleUnderline className="mt-1 h-2.5 w-full text-[#ad2329]" />
+      </div>
     </div>
   );
 }
