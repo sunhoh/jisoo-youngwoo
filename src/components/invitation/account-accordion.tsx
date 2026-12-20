@@ -24,7 +24,7 @@ export function AccountAccordion({
           <AccordionContent className="space-y-1">
             {group.accounts.map((a) => (
               <div
-                key={a.number}
+                key={`${a.holder}-${a.number}`}
                 className="flex items-center gap-3 bg-mist px-4 py-3"
               >
                 <div className="flex-1">

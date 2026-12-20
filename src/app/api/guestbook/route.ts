@@ -1,4 +1,10 @@
-import { addDoc, collection, getDocs, orderBy, query } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  getDocs,
+  orderBy,
+  query,
+} from "firebase/firestore";
 import { connection } from "next/server";
 import { getDb, isFirebaseConfigured } from "@/lib/firebase";
 import {
@@ -9,10 +15,12 @@ import {
 import { hashPassword } from "./password";
 
 export async function GET() {
-  // 요청 시점마다 최신 목록을 읽도록 프리렌더 제외
   await connection();
   if (!isFirebaseConfigured) {
-    return Response.json({ error: "방명록이 아직 준비되지 않았어요." }, { status: 503 });
+    return Response.json(
+      { error: "방명록이 아직 준비되지 않았어요." },
+      { status: 503 },
+    );
   }
 
   const snap = await getDocs(
@@ -28,7 +36,10 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!isFirebaseConfigured) {
-    return Response.json({ error: "방명록이 아직 준비되지 않았어요." }, { status: 503 });
+    return Response.json(
+      { error: "방명록이 아직 준비되지 않았어요." },
+      { status: 503 },
+    );
   }
   const body = (await req.json()) as Partial<GuestbookPost>;
   const name = body.name?.trim().slice(0, GUESTBOOK_LIMITS.name) || "익명";
@@ -40,7 +51,9 @@ export async function POST(req: Request) {
   }
   if (password.length < GUESTBOOK_LIMITS.passwordMin) {
     return Response.json(
-      { error: `비밀번호는 ${GUESTBOOK_LIMITS.passwordMin}자 이상 입력해주세요.` },
+      {
+        error: `비밀번호는 ${GUESTBOOK_LIMITS.passwordMin}자 이상 입력해주세요.`,
+      },
       { status: 400 },
     );
   }

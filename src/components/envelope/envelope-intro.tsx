@@ -40,6 +40,9 @@ function CardPhoto({
   );
 }
 
+const SCATTER_RANGE = 0.5; // 화면 높이의 이만큼 스크롤하면 문구가 다 사라진다
+const SCATTER_DISTANCE = 60; // 다 사라질 때까지 위·아래로 벌어지는 거리(px)
+
 function InvitationCard({
   date,
   names,
@@ -47,8 +50,33 @@ function InvitationCard({
   after,
   opening,
 }: Props & { opening: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const p = Math.min(
+        1,
+        Math.max(0, scrollY / (innerHeight * SCATTER_RANGE)),
+      );
+      el.style.setProperty("--scroll", String(p));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <div className="absolute inset-0">
+    <div ref={ref} className="absolute inset-0 [--scroll:0]">
       <CardPhoto art={after} />
       <CardPhoto
         art={before}
@@ -62,14 +90,26 @@ function InvitationCard({
 
       <div className="absolute inset-x-0 top-0 h-[32%] bg-gradient-to-b from-black/45 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-black/45 to-transparent" />
-      <p className="absolute inset-x-0 top-[7%] text-center font-serif text-4xl text-white italic ">
+      <p
+        className="absolute inset-x-0 top-[10%] text-center font-hand-amatic text-4xl text-white italic"
+        style={{
+          transform: `translateY(calc(var(--scroll) * -${SCATTER_DISTANCE}px))`,
+          opacity: "calc(1 - var(--scroll))",
+        }}
+      >
         We’re getting married
       </p>
-      <div className="absolute inset-x-0 bottom-[7%] flex flex-col items-center text-white">
-        <p className="font-serif text-[clamp(15px,4vw,19px)] tracking-[0.06em]">
+      <div
+        className="absolute inset-x-0 bottom-[10%] flex flex-col items-center text-white"
+        style={{
+          transform: `translateY(calc(var(--scroll) * ${SCATTER_DISTANCE}px))`,
+          opacity: "calc(1 - var(--scroll))",
+        }}
+      >
+        <p className="font-hand-amatic text-[clamp(15px,4vw,19px)] tracking-[0.06em]">
           {date}
         </p>
-        <p className="font-serif text-[clamp(26px,7.5vw,34px)] leading-tight">
+        <p className="font-hand-amatic italic text-[clamp(26px,7.5vw,34px)] leading-tight">
           {names}
         </p>
       </div>

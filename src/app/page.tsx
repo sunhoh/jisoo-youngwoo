@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { DoodleUnderline } from "@/components/envelope/doodles";
 import { EnvelopeIntro } from "@/components/envelope/envelope-intro";
+import { CakeShower } from "@/components/envelope/cake-shower";
 import { Deco, PAPER_SHADOW } from "@/components/envelope/deco";
 import { Garden } from "@/components/envelope/garden";
 import { PaperPage } from "@/components/envelope/paper-page";
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
 
 const INTRO_BEFORE = "/intro-before.jpg";
 const INTRO_AFTER = "/intro-after.jpg";
-const FRAME_PHOTO = "/gallery/gallery05.jpeg";
+const FRAME_PHOTO = "/gallery/gallery06.jpeg";
 const GREETING_PHOTO = "/envelope/cake.png";
 const { groom, bride, venue, accounts, contacts } = invitation;
 
@@ -108,17 +109,20 @@ export default async function EnvelopePage() {
           </p>
 
           <div className="relative mx-auto mt-header w-[25%]">
-            <Image
-              src={cake.src}
-              alt=""
-              width={cake.width}
-              height={cake.height}
-              sizes="(max-width: 600px) 80vw, 340px"
-              placeholder="blur"
-              blurDataURL={cake.blurDataURL}
-              className="aspect-3/3.5 w-full origin-bottom rotate-[2.5deg] object-fill"
-              style={{ filter: PAPER_SHADOW }}
-            />
+            {/* 케이크를 5번 연달아 누르면 화면 가득 스프링클이 쏟아진다 */}
+            <CakeShower>
+              <Image
+                src={cake.src}
+                alt=""
+                width={cake.width}
+                height={cake.height}
+                sizes="(max-width: 600px) 80vw, 340px"
+                placeholder="blur"
+                blurDataURL={cake.blurDataURL}
+                className="aspect-3/3.5 w-full origin-bottom rotate-[2.5deg] object-fill"
+                style={{ filter: PAPER_SHADOW }}
+              />
+            </CakeShower>
             <Sprinkles />
           </div>
 
@@ -145,7 +149,7 @@ export default async function EnvelopePage() {
 
           {/* 레이스 액자에 인트로 사진 */}
           <div className="relative mx-auto mt-block w-[62%]">
-            <div className="absolute inset-x-[12%] inset-y-[11%] overflow-hidden">
+            <div className="absolute inset-x-[8.5%] top-[8%] bottom-[7.5%] overflow-hidden">
               <Image
                 src={art.src}
                 alt=""
@@ -159,7 +163,6 @@ export default async function EnvelopePage() {
             <Deco name="frame" className="relative w-full" wiggle={false} />
           </div>
 
-          {/* 혼주 소개: "이OO · 박OO 의 장남 | 영우" 한 줄씩, 이름 열을 세로로 맞춘다. 글꼴은 메인 페이지와 같다 */}
           <dl className="mt-header inline-grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-tight text-left">
             {[groom, bride].map((p) => (
               <div key={p.shortName} className="contents">
@@ -235,7 +238,7 @@ export default async function EnvelopePage() {
           <div style={{ width: STICKER_WIDTH }}>
             <SpringHeart rotate={-8} />
           </div>
-          <p className="font-hand-amatic text-2xl font-medium text-[#3a3a3a]/70 italic">
+          <p className="font-hand-amatic italic text-2xl text-[#3a3a3a]/70">
             {names}
           </p>
           <div className="mt-2">
