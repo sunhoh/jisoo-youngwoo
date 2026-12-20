@@ -53,7 +53,8 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
                 sizes="(max-width: 600px) 33vw, 200px"
                 placeholder="blur"
                 blurDataURL={image.blurDataURL}
-                className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+                className="transition-transform duration-700 ease-soft hover:scale-[1.03]"
+                style={{ objectFit: "cover" }}
               />
             </button>
           </Reveal>
@@ -138,7 +139,9 @@ export function GalleryViewer({
                 sizes="(max-width: 600px) 100vw, 600px"
                 placeholder="blur"
                 blurDataURL={images[current].blurDataURL}
-                className="animate-in object-contain duration-500 fade-in-0"
+                className="animate-in duration-500 fade-in-0"
+                // 블러 미리보기도 사진 비율대로 그려지도록 objectFit 은 style 로 준다 (next/image 는 className 을 읽지 않는다)
+                style={{ objectFit: "contain" }}
               />
             )}
           </div>
