@@ -172,6 +172,8 @@
 
 @layer base {
   html {
+    /* 고정된 화면 높이. 스크립트가 돌기 전·끈 환경에서는 svh */
+    --app-h: 100svh;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }

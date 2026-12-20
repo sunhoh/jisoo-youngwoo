@@ -456,7 +456,7 @@ export function EnvelopeIntro(props: Props) {
   useEffect(() => () => setBgmSealed(false), []);
 
   return (
-    <section className="relative flex h-svh flex-col items-center justify-center overflow-hidden px-6">
+    <section className="relative flex h-(--app-h) flex-col items-center justify-center overflow-hidden px-6">
       <InvitationCard {...props} opening={opening} />
       <Vellum opening={opening} />
       <div
