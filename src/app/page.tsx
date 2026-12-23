@@ -109,7 +109,6 @@ export default async function EnvelopePage() {
           </p>
 
           <div className="relative mx-auto mt-header w-[25%]">
-            {/* 케이크를 5번 연달아 누르면 화면 가득 스프링클이 쏟아진다 */}
             <CakeShower>
               <Image
                 src={cake.src}
@@ -214,12 +213,18 @@ export default async function EnvelopePage() {
         {/* 5. 마음 전하실 곳 */}
         <Sheet title="With Heart">
           <div className="mx-gutter space-y-stack">
+            <div className="-mt-[calc(var(--spacing-header)-var(--spacing-tight))] pb-2 text-center ">
+              <p className="type-body text-stone">마음 전하실 곳</p>
+            </div>
             <AccountAccordion
               groups={[
                 { title: "신랑측 계좌번호", accounts: accounts.groom },
                 { title: "신부측 계좌번호", accounts: accounts.bride },
               ]}
             />
+            <p className="type-meta text-center mt-1 text-[10px]">
+              참석이 어려우신 분들을 위해 기재하였습니다.
+            </p>
           </div>
         </Sheet>
 

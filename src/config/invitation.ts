@@ -100,7 +100,7 @@ export const invitation = {
     bride: [
       { holder: "박지수", bank: "농협", number: "356-1036-5051-53" },
       { holder: "박종세", bank: "농협", number: "217018-56-053935" },
-      { holder: "박윤희", bank: "농협", number: "217018-56-053935" },
+      // { holder: "박윤희", bank: "농협", number: "217018-56-053935" },
     ] satisfies Account[],
   },
 
